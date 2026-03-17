@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List</title>
+</head>
+<body>
+
+    <h1>My To-Do List</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter a task">
+    <button id="addBtn">Add Task</button>
+
+    <ul id="taskList"></ul>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: #f4f6f8;
+    }
+
+    h1 {
+        margin-top: 40px;
+    }
+
+    input {
+        padding: 10px;
+        width: 250px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        padding: 10px 15px;
+        margin-left: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    #addBtn {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    li {
+        list-style: none;
+        margin: 10px auto;
+        padding: 10px;
+        width: 300px;
+        background: white;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    li button {
+        background-color: #ff4d4d;
+        color: white;
+    }
+</style>
+  
+<script>
+let input = document.getElementById("taskInput");
+let addBtn = document.getElementById("addBtn");
+let taskList = document.getElementById("taskList");
+
+function createTaskElement(taskText) {
+
+    let li = document.createElement("li");
+    li.textContent = taskText + " ";
+li.addEventListener("click", function() {
+    if (li.style.textDecoration === "line-through") {
+        li.style.textDecoration = "none";
+        li.style.color = "black";
+    } else {
+        li.style.textDecoration = "line-through";
+        li.style.color = "gray";
+    }
+
+});
+    let deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+
+    deleteBtn.addEventListener("click", function(event) {
+        event.stopPropagation();
+
+        fetch("http://localhost:3000/tasks/" + taskText, {
+            method: "DELETE"
+        })
+        .then(() => {
+            taskList.removeChild(li);
+        });
+    });
+
+    li.appendChild(deleteBtn);
+    taskList.appendChild(li);
+}
+
+addBtn.addEventListener("click", function() {
+
+    let taskText = input.value;
+
+    if (taskText === "") {
+        alert("Enter a task");
+        return;
+    }
+
+    fetch("http://localhost:3000/tasks", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ task: taskText })
+    })
+    .then(() => {
+        createTaskElement(taskText);
+        input.value = "";
+    });
+});
+
+// Load tasks when page opens
+window.onload = function() {
+    fetch("http://localhost:3000/tasks")
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(task => {
+                createTaskElement(task);
+            });
+        });
+};
+</script>
+
+</body>
+</html>
